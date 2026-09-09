@@ -176,7 +176,6 @@ def sum_regions_predictions(model, df, enso, test_year, columns_to_normalize, bo
         data = data.dropna()
 
         #print(geo)
-
         X_train, y_train, norm_values = prep.get_train_data(data.loc[data.year < test_year], columns_to_normalize= columns_to_normalize)
         X_test, y_test = prep.get_test_data(norm_values, data, test_year, columns_to_normalize)
 

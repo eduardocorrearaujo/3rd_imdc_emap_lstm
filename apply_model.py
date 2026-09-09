@@ -3,23 +3,13 @@ import pandas as pd
 from itertools import product
 import preprocess_data as prep
 from models import LSTMLogNormalModel, sum_regions_predictions
-warnings.simplefilter(action='ignore', category=pd.errors.SettingWithCopyWarning)
+#warnings.simplefilter(action='ignore', category=pd.errors.SettingWithCopyWarning)
 import torch 
+from epiweeks import Week 
 
 
 df_pop_region = pd.read_csv('./data/pop_regional.csv.gz')
 THR = 0.1
-
-max_epiweek = 40
-if max_epiweek == 0:
-    epiweek = 0
-
-elif max_epiweek <=40:
-    epiweek = 12 + max_epiweek
-
-else:
-    epiweek = max_epiweek - 40
-
     
 states =  ['SC', 'PR', 'RS', 'SP', 'MG', 'RJ', 'ES', 'BA', 'CE', 'PE', 'PB', 'PI', 'RN', 
                'MA', 'AL', 'SE', 'DF', 'MT', 'MS', 'GO','RO', 'AC', 'AM', 'RR', 'PA', 'AP', 'TO']
@@ -57,11 +47,13 @@ if __name__ == '__main__':
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     boxcox = False 
     disease = 'dengue'
+    filename = f'data/{disease}_up.csv.gz'
 
-    for state, TEST_YEAR in product(states, [2023, 2024,2025, 2026]): 
+    for state, TEST_YEAR in product(states, [2027]): 
         print(f'{state} - {TEST_YEAR}')
-        df = prep.load_cases_data(disease=disease)
-        enso = prep.load_enso_data()
+        df = prep.load_cases_data(filename=filename)
+        df = df.loc[df.index >= pd.to_datetime(Week(2015,41).startdate())]
+        enso = prep.load_enso_data(filename='ocean_climate_oscillations_up')
 
         df = df.loc[df.uf == state]
 
@@ -69,13 +61,13 @@ if __name__ == '__main__':
         # base model 
         if model_name == 'lognorm':
             model = LSTMLogNormalModel(hidden=64, features=3, 
-                            predict_n=52, look_back=52+epiweek)
+                            predict_n=52, look_back=89)
             
             columns_to_normalize = ['casos','epiweek']
                     
         if model_name == 'covar': 
             model = LSTMLogNormalModel(hidden=64, features=5, 
-                            predict_n=52, look_back=52)
+                            predict_n=52, look_back=89)
 
             columns_to_normalize = ['casos','epiweek', 'biome', 'enso']
 

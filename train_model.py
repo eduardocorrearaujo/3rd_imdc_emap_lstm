@@ -5,7 +5,7 @@ from epiweeks import Week
 from itertools import product
 import preprocess_data as prep
 import warnings
-warnings.simplefilter(action='ignore', category=pd.errors.SettingWithCopyWarning)
+#warnings.simplefilter(action='ignore', category=pd.errors.SettingWithCopyWarning)
 from models import LSTMLogNormalModel, train 
 
 '''
@@ -17,6 +17,8 @@ if __name__ == '__main__':
 
     model_name = 'covar'
     disease = 'chikungunya'
+    filename = f'data/{disease}_up.csv.gz'
+
     min_year = 2015
 
     if model_name == 'lognorm':
@@ -37,20 +39,9 @@ if __name__ == '__main__':
         'Norte': ['RO', 'AC', 'AM', 'RR', 'PA', 'AP', 'TO']
     } 
     
-    max_epiweek = 40
-    if max_epiweek == 0:
-        epiweek = 0
-
-    elif max_epiweek <=40:
-        epiweek = 12 + max_epiweek
-
-    else:
-        epiweek = max_epiweek - 40
-
-    
     boxcox = False
     
-    for region, TEST_YEAR in product(regioes_estados.keys(), [2023,2024,2025,2026]): 
+    for region, TEST_YEAR in product(regioes_estados.keys(), [2027]): 
 
         print(f'{region} - {TEST_YEAR}')
         df = prep.load_cases_data(disease=disease)

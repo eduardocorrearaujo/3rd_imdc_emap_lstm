@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+data/dengue_up.csv.gz
+data/chikungunya_up.csv.gz
+
 # Virtual environments
 .env/
 .venv/
